@@ -1,3 +1,13 @@
-import { getListOfItemsService, addItemService } from "./itemService";
+import {
+   getListOfItemsService,
+   addItemService,
+   editItemService,
+   getRentItemByIdService, deleteItemService
+} from "./itemService";
 
-export { getListOfItemsService, addItemService };
+export {
+   getListOfItemsService,
+   addItemService,
+   editItemService,
+   getRentItemByIdService, deleteItemService
+};

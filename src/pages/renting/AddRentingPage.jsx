@@ -26,6 +26,8 @@ const AddRentingPage = () => {
     try {
       const response = await addItemService(itemData);
       console.log("Item added successfully:", response.data);
+      alert("Item added successfully");
+      clearFrom();
     } catch (error) {
       console.error("Error adding item:", error);
     }

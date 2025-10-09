@@ -1,7 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { getListOfItemsService } from "../../service";
-import { Route, Link } from "react-router-dom";
-import { Link as NewLink } from "lucide-react";
+import { useEffect, useState } from "react";
+import { getListOfItemsService, deleteItemService } from "../../service";
+import { Link } from "react-router-dom";
+import { Link as NewLink, Trash } from "lucide-react";
+import { Badge } from "../../components";
 
 const RentingPage = () => {
   const [dataList, setDataList] = useState([]);
@@ -16,6 +17,19 @@ const RentingPage = () => {
   const getItemList = async () => {
     const response = await getListOfItemsService();
     return response.data;
+  };
+
+  const handleDelete = async (itemId) => {
+    if (!confirm("Are you sure you want to delete this item?")) return;
+    try {
+      await deleteItemService(itemId).then(() => alert("Item Deleted"));
+
+      getItemList().then((data) => {
+        setDataList(data?.items);
+      });
+    } catch (error) {
+      console.error("Error deleting item:", error);
+    }
   };
 
   return (
@@ -99,7 +113,9 @@ const RentingPage = () => {
                         {items?.balance}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                        {items?.fullyPaid ? "Yes" : "No"}
+                        <Badge color={items?.fullyPaid ? "green" : "red"}>
+                          {items?.fullyPaid ? "Yes" : "No"}
+                        </Badge>
                       </td>
                       <td className="px-6 py-4 flex justify-end items-center whitespace-nowrap text-center text-sm font-medium">
                         <Link
@@ -108,6 +124,12 @@ const RentingPage = () => {
                         >
                           <NewLink size={14} color="white" />
                         </Link>
+                        <button
+                          className="mx-2 bg-red-500 text-white p-1 rounded-md"
+                          onClick={() => handleDelete(items?._id)}
+                        >
+                          <Trash size={14} color="white" />
+                        </button>
                       </td>
                     </tr>
                   ))}
