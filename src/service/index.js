@@ -5,9 +5,13 @@ import {
    getRentItemByIdService, deleteItemService
 } from "./itemService";
 
+import {
+   getDashboardStates
+} from "./dashboardService";
+
 export {
    getListOfItemsService,
    addItemService,
    editItemService,
-   getRentItemByIdService, deleteItemService
+   getRentItemByIdService, deleteItemService, getDashboardStates
 };

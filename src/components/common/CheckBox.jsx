@@ -1,13 +1,13 @@
 import React from "react";
 
-const CheckBox = ({ label, name, value, id, onChange }) => {
+const CheckBox = ({ label, name, checked, id, onChange }) => {
   return (
     <div className="flex items-center">
       <input
         type="checkbox"
         id={id}
         name={name}
-        value={value}
+        checked={checked}
         onChange={onChange}
         className="w-4 h-4"
       />

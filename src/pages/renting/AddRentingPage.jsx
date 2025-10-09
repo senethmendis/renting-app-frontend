@@ -2,8 +2,11 @@ import React, { useEffect } from "react";
 import { addItemService } from "../../service";
 import { CheckBox, InputField, TextArea } from "../../components";
 import { calculateBalance } from "../../helpers";
+import { toast } from "react-toastify";
 
 const AddRentingPage = () => {
+  const addRentNotify = (msg) => toast.success(msg);
+
   const [formData, setFormData] = React.useState({
     name: "",
     amount: 0,
@@ -26,7 +29,7 @@ const AddRentingPage = () => {
     try {
       const response = await addItemService(itemData);
       console.log("Item added successfully:", response.data);
-      alert("Item added successfully");
+      addRentNotify("Rent added successfully!");
       clearFrom();
     } catch (error) {
       console.error("Error adding item:", error);
@@ -36,6 +39,24 @@ const AddRentingPage = () => {
   const handleFormChange = (e) => {
     const { name, value, type, checked } = e.target;
     const fieldValue = type === "checkbox" ? checked : value;
+
+    if (name === "fullyPaid" && checked) {
+      setFormData((prevData) => ({
+        ...prevData,
+        fullyPaid: true,
+        paidAmount: prevData.amount,
+      }));
+      return;
+    }
+    if (name === "fullyPaid" && !checked) {
+      setFormData((prevData) => ({
+        ...prevData,
+        fullyPaid: false,
+        paidAmount: 0,
+      }));
+      return;
+    }
+
     setFormData((prevData) => ({
       ...prevData,
       [name]: fieldValue,
@@ -78,6 +99,7 @@ const AddRentingPage = () => {
               label="Name"
               type="text"
               name="name"
+              required
               placeholder="Enter item name"
               onChange={handleFormChange}
               value={formData.name}
@@ -87,13 +109,15 @@ const AddRentingPage = () => {
               label="Amount"
               type="number"
               name="amount"
+              required
               placeholder="Enter item amount"
               onChange={handleFormChange}
               value={formData.amount}
             />
             <InputField
-              label="Padid Amount"
+              label="Paid Amount"
               type="number"
+              required
               name="paidAmount"
               placeholder="Enter item amount"
               onChange={handleFormChange}

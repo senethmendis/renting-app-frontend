@@ -3,9 +3,11 @@ import { CheckBox, InputField, TextArea } from "../../components";
 import { useParams } from "react-router-dom";
 import { calculateBalance } from "../../helpers";
 import { editItemService, getRentItemByIdService } from "../../service";
+import { toast } from "react-toastify";
 
 const EditRentingPage = () => {
   const { id: rentingId } = useParams();
+  const UpdateNotify = () => toast.success("Item updated successfully!");
 
   const [formData, setFormData] = React.useState({
     name: "",
@@ -36,6 +38,24 @@ const EditRentingPage = () => {
   const handleFormChange = (e) => {
     const { name, value, type, checked } = e.target;
     const fieldValue = type === "checkbox" ? checked : value;
+
+    if (name === "fullyPaid" && checked) {
+      setFormData((prevData) => ({
+        ...prevData,
+        fullyPaid: true,
+        paidAmount: prevData.amount,
+      }));
+      return;
+    }
+    if (name === "fullyPaid" && !checked) {
+      setFormData((prevData) => ({
+        ...prevData,
+        fullyPaid: false,
+        paidAmount: 0,
+      }));
+      return;
+    }
+
     setFormData((prevData) => ({
       ...prevData,
       [name]: fieldValue,
@@ -48,7 +68,7 @@ const EditRentingPage = () => {
       const response = await editItemService(rentingId, formData);
       console.log("Item added successfully:", response.data);
       if (response.status === 200) {
-        alert("Item updated successfully");
+        UpdateNotify();
       }
     } catch (error) {
       console.error("Error adding item:", error);
@@ -78,7 +98,7 @@ const EditRentingPage = () => {
                 name={"fullyPaid"}
                 id={"fullyPaid"}
                 onChange={handleFormChange}
-                value={formData.fullyPaid}
+                checked={formData.fullyPaid}
               />
             </div>
             <InputField
@@ -88,6 +108,7 @@ const EditRentingPage = () => {
               placeholder="Enter item name"
               onChange={handleFormChange}
               value={formData.name}
+              required
             />
 
             <InputField
@@ -97,14 +118,16 @@ const EditRentingPage = () => {
               placeholder="Enter item amount"
               onChange={handleFormChange}
               value={formData.amount}
+              required
             />
             <InputField
-              label="Padid Amount"
+              label="Paid Amount"
               type="number"
               name="paidAmount"
               placeholder="Enter item amount"
               onChange={handleFormChange}
               value={formData.paidAmount}
+              required
             />
 
             <InputField

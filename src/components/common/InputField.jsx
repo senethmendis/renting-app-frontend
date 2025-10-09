@@ -9,13 +9,15 @@ const InputField = ({
   value,
   required = false,
   readOnly,
+  props,
 }) => {
   return (
     <div className="mb-4">
-      <label className="block text-gray-700 text-sm font-bold mb-2">
-        {label}
+      <label className="block text-gray-700 text-sm font-bold mb-2 ">
+        {label} {required && <span className="text-red-500">*</span>}
       </label>
       <input
+        {...props}
         type={type}
         name={name}
         onChange={onChange}

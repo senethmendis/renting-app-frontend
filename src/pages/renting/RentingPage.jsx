@@ -3,9 +3,12 @@ import { getListOfItemsService, deleteItemService } from "../../service";
 import { Link } from "react-router-dom";
 import { Link as NewLink, Trash } from "lucide-react";
 import { Badge } from "../../components";
+import { toast } from "react-toastify";
 
 const RentingPage = () => {
   const [dataList, setDataList] = useState([]);
+
+  const deleteNotify = (msg) => toast.success(msg);
 
   useEffect(() => {
     getItemList().then((data) => {
@@ -20,13 +23,13 @@ const RentingPage = () => {
   };
 
   const handleDelete = async (itemId) => {
-    if (!confirm("Are you sure you want to delete this item?")) return;
     try {
-      await deleteItemService(itemId).then(() => alert("Item Deleted"));
-
-      getItemList().then((data) => {
-        setDataList(data?.items);
-      });
+      await deleteItemService(itemId).then(() =>
+        getItemList().then((data) => {
+          setDataList(data?.items);
+          deleteNotify("Item deleted successfully");
+        })
+      );
     } catch (error) {
       console.error("Error deleting item:", error);
     }
@@ -95,16 +98,26 @@ const RentingPage = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-200">
+                  {dataList?.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan="7"
+                        className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800 text-center"
+                      >
+                        No Data Found
+                      </td>
+                    </tr>
+                  )}
                   {dataList?.map((items) => (
                     <tr key={items?._id}>
                       <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-800">
                         {items?.name}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                        {items?.date}
+                        {items?.date?.split("T")[0] || "N / A"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
-                        {items?.note}
+                        {items?.note || "N / A"}
                       </td>
                       <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-800">
                         {items?.amount}
